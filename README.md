@@ -39,7 +39,7 @@ princess_bari/
 웹 버전은 원작의 게임 규칙과 그림을 그대로 옮긴 것입니다. 자세한 내용은 [web/README.md](web/README.md)를 참고하세요.
 
 ## 원본 보관
-[`original/`](original)은 2026년 12월 29일까지 손으로 작성한 코드를 한 글자도 바꾸지 않고 보관한 곳입니다. 같은 시점에 `original` 태그도 달려 있습니다. 이 폴더가 조금이라도 바뀌면 `Protect original` 검사가 실패하고, `CODEOWNERS`로 저장소 주인의 리뷰가 필요하게 해 두었습니다. 새로 고칠 것은 바깥 폴더에 만드세요.
+[`original/`](original)은 2026년 12월 29일까지 손으로 작성한 코드를 한 글자도 바꾸지 않고 보관한 곳입니다. 원본의 마지막 커밋은 `01f92d8`입니다. 이 폴더가 조금이라도 바뀌면 `Protect original` 검사가 실패하고, `CODEOWNERS`로 저장소 주인의 리뷰가 필요하게 해 두었습니다. 새로 고칠 것은 바깥 폴더에 만드세요.
 
 ## 배포
 `main`에 `web/`이 바뀌어 올라오면 GitHub Actions가 GitHub Pages에 배포합니다. 처음 한 번은 저장소 **Settings > Pages > Build and deployment > Source**를 **GitHub Actions**로 바꿔야 합니다.
