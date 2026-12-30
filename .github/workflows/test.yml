@@ -1,0 +1,17 @@
+# 게임 규칙(web/game.js) 테스트. push와 PR마다 돈다.
+name: Test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  game-rules:
+    name: 게임 규칙 테스트
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test "tests/*.test.mjs"
