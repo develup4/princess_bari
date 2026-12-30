@@ -19,23 +19,27 @@
 | 버전 | 방법 |
 |---|---|
 | 웹 | https://develup4.github.io/princess_bari/ 접속. 내 컴퓨터에서는 `cd web && python3 -m http.server` 후 http://localhost:8000 |
-| 윈도우 (원작) | [`win32/debug/PrincessBari.exe`](win32/debug) 실행 (같은 폴더의 BMP, WAV 필요) |
+| 윈도우 (원작) | [`original/debug/PrincessBari.exe`](original/debug) 실행 (같은 폴더의 BMP, WAV 필요) |
 
 ## 폴더 구조
 ```
 princess_bari/
-├── win32/                  원작 윈도우 버전 (C++, WinAPI)
+├── original/               원작 (2026-12-29까지 손으로 작성한 그대로, 고치지 않음)
+│   ├── README.md               원래 README
 │   ├── PrincessBari.sln        Visual Studio 솔루션
-│   ├── PrincessBari/           소스 코드
-│   └── debug/                  실행 파일과 실행에 필요한 그림(BMP), 배경음(WAV)
+│   ├── PrincessBari/           소스 코드 (C++, WinAPI)
+│   └── debug/                  실행 파일과 그림(BMP), 배경음(WAV)
 ├── web/                    웹 버전 (JavaScript, Canvas)
 │   ├── index.html, game.js, web.js
-│   ├── assets/                 win32/debug 에서 만든 PNG, mp3
+│   ├── assets/                 original/debug 에서 만든 PNG, mp3
 │   └── tools/build_assets.py   assets/ 를 다시 만드는 스크립트
-└── .github/workflows/      web/ 을 GitHub Pages에 배포
+└── .github/workflows/      웹 배포(pages.yml), 원본 보호(protect-original.yml)
 ```
 
 웹 버전은 원작의 게임 규칙과 그림을 그대로 옮긴 것입니다. 자세한 내용은 [web/README.md](web/README.md)를 참고하세요.
+
+## 원본 보관
+[`original/`](original)은 2026년 12월 29일까지 손으로 작성한 코드를 한 글자도 바꾸지 않고 보관한 곳입니다. 같은 시점에 `original` 태그도 달려 있습니다. 이 폴더가 조금이라도 바뀌면 `Protect original` 검사가 실패하고, `CODEOWNERS`로 저장소 주인의 리뷰가 필요하게 해 두었습니다. 새로 고칠 것은 바깥 폴더에 만드세요.
 
 ## 배포
 `main`에 `web/`이 바뀌어 올라오면 GitHub Actions가 GitHub Pages에 배포합니다. 처음 한 번은 저장소 **Settings > Pages > Build and deployment > Source**를 **GitHub Actions**로 바꿔야 합니다.

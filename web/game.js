@@ -1,5 +1,5 @@
 // 바리공주의 전설: 게임 규칙.
-// win32/PrincessBari 의 Bari, Monster, Map, Control 을 그대로 옮겼다. 화면, 소리, 입력은 web.js 가 맡는다.
+// original/PrincessBari 의 Bari, Monster, Map, Control 을 그대로 옮겼다. 화면, 소리, 입력은 web.js 가 맡는다.
 // 원작은 한 번의 Input() → AI() → Render() 뒤 Sleep(40)을 했으므로, 여기서도 step() 한 번이 40ms 한 프레임이다.
 
 export const TICK_MS = 40;

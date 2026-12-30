@@ -1,12 +1,3 @@
-# Visual Studio build output and user files
-*.ncb
-*.suo
-*.user
-*.ilk
-*.pdb
-*.obj
-win32/PrincessBari/Debug/
-
+__pycache__/
 .DS_Store
 Thumbs.db
-__pycache__/

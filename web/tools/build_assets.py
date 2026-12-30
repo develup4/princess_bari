@@ -1,4 +1,4 @@
-"""win32/debug 의 원본 BMP, WAV로 web/assets 를 다시 만든다.
+"""original/debug 의 원본 BMP, WAV로 web/assets 를 다시 만든다.
 
     python3 web/tools/build_assets.py
 
@@ -11,7 +11,7 @@ import subprocess
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, 'win32', 'debug')
+SRC = os.path.join(ROOT, 'original', 'debug')
 OUT = os.path.join(ROOT, 'web', 'assets')
 KEY = (250, 16, 16)
 OPAQUE = {'Map', 'HpGage', 'BariHpGage', 'MobHpGage'}
