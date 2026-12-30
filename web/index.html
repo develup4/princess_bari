@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>바리공주의 전설</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="윈도우 프로그래밍 텀 프로젝트로 만든 횡스크롤 액션 게임, 브라우저 버전">
+<meta name="theme-color" content="#0350c2">
+<link rel="icon" href="assets/RightStop.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body { display: flex; align-items: center; justify-content: center; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+  #screen { display: block; image-rendering: pixelated; touch-action: none; background: #fff; }
+  .panel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: rgba(3, 40, 110, .92); color: #fff; text-align: center; padding: 24px; }
+  .panel[hidden] { display: none; }
+  h1, h2 { margin: 0; font-size: clamp(28px, 6vw, 44px); letter-spacing: .04em; }
+  .panel p { margin: 0; line-height: 1.6; color: #dbe6ff; }
+  .hero { width: min(70vw, 400px); aspect-ratio: 2 / 1; background: url(assets/RightStop.png) 0 0 / 400% 100% no-repeat; }
+  button.big { font: inherit; font-size: 20px; font-weight: 700; color: #1b1b1b; background: #ffd54a; border: 3px solid #1b1b1b;
+    border-radius: 14px; padding: 12px 36px; cursor: pointer; }
+  button.big:disabled { opacity: .45; cursor: default; }
+  button.big:focus-visible { outline: 4px solid #8ec5ff; outline-offset: 3px; }
+  kbd { display: inline-block; min-width: 1.4em; padding: 0 .35em; border: 1px solid #9fb6e8; border-radius: 4px; font: inherit; font-size: .9em; }
+  #pad { position: fixed; inset: auto 0 0 0; display: none; justify-content: space-between; padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); pointer-events: none; }
+  #pad div { display: flex; gap: 12px; }
+  #pad button { pointer-events: auto; width: 68px; height: 68px; border-radius: 50%; border: 2px solid rgba(255,255,255,.8); background: rgba(0,0,0,.35);
+    color: #fff; font-size: 24px; font-weight: 700; touch-action: none; }
+  #pad button.on { background: rgba(255, 213, 74, .7); color: #000; }
+  @media (pointer: coarse) { #pad { display: flex; } .keys-only { display: none; } }
+  @media (pointer: fine) { .touch-only { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="screen" aria-label="바리공주의 전설 게임 화면"></canvas>
+
+<nav id="pad" aria-label="조작 버튼">
+  <div><button data-key="left" aria-label="왼쪽">◀</button><button data-key="right" aria-label="오른쪽">▶</button></div>
+  <div><button data-key="up" aria-label="점프">▲</button><button data-key="attack" aria-label="공격">Z</button></div>
+</nav>
+
+<main id="gate" class="panel">
+  <div class="hero" role="img" aria-label="바리공주"></div>
+  <h1>바리공주의 전설</h1>
+  <p class="keys-only"><kbd>←</kbd> <kbd>→</kbd> 이동, <kbd>↑</kbd> 점프, <kbd>Z</kbd> 공격 (빨리 한 번 더 누르면 연속 공격)</p>
+  <p class="touch-only">◀ ▶ 이동, ▲ 점프, Z 공격. 가로로 들면 크게 보입니다.</p>
+  <p>몬스터 20마리를 모두 쓰러뜨리면 클리어입니다.</p>
+  <button id="start" class="big" disabled>시작하기</button>
+  <p id="message">불러오는 중</p>
+</main>
+
+<section id="end" class="panel" hidden>
+  <h2 id="end-title"></h2>
+  <p id="end-info"></p>
+  <button id="again" class="big">다시 하기</button>
+</section>
+
+<audio id="bgm" src="assets/bgm.mp3" loop preload="auto"></audio>
+<script type="module" src="web.js"></script>
+</body>
+</html>
