@@ -33,7 +33,8 @@ princess_bari/
 │   ├── index.html, game.js, web.js
 │   ├── assets/                 original/debug 에서 만든 PNG, mp3
 │   └── tools/build_assets.py   assets/ 를 다시 만드는 스크립트
-└── .github/workflows/      웹 배포(pages.yml), 원본 보호(protect-original.yml)
+├── tests/                  게임 규칙 테스트 (node --test "tests/*.test.mjs")
+└── .github/workflows/      웹 배포(pages.yml), 테스트(test.yml), 원본 보호(protect-original.yml)
 ```
 
 웹 버전은 원작의 게임 규칙과 그림을 그대로 옮긴 것입니다. 자세한 내용은 [web/README.md](web/README.md)를 참고하세요.

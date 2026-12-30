@@ -5,6 +5,7 @@
 export const TICK_MS = 40;
 export const NUMBER_OF_MONSTERS = 20;
 export const NEEDED_EXP_FOR_LEVEL_UP = 100;
+export const SAFE_START = 250; // 시작할 때 바리 좌우로 몬스터가 없는 거리
 export const RIGHT = 0;
 export const LEFT = 8;
 export const S = { Stop: 0, Move: 1, Stun: 2, Dead: 3, Combo1: 4, Combo2: 5, Jump: 6, Fall: 7 };
@@ -78,6 +79,11 @@ export function createGame(random = Math.random) {
   const rand = n => Math.floor(random() * n);
   const bari = new Bari();
   const mob = Array.from({ length: NUMBER_OF_MONSTERS }, () => new Monster(rand));
+  // 원작은 몬스터를 아무 데나 놓아서, 시작하자마자 바리 바로 옆에 몇 마리가 겹쳐 1~2초 만에 쓰러지곤 했다.
+  // 시작 위치 좌우 SAFE_START 안의 땅에는 몬스터를 놓지 않는다 (나머지 규칙은 원작 그대로)
+  for (const m of mob) {
+    while (m.y === bari.y && Math.abs(m.x - bari.x) < SAFE_START) m.x = rand(1000) + 500;
+  }
   const map = { sx: 200, sy: 580 };
   const mobStep = new Array(NUMBER_OF_MONSTERS).fill(0);
   let bariStep = 0;
