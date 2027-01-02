@@ -1,5 +1,6 @@
 // 바리공주의 전설: 그리기, 소리, 입력. 그리는 순서와 좌표는 원작 Control::Render() 를 따른다.
 import { createGame, TICK_MS, S } from './game.js';
+import { Input } from './input.js';
 
 const W = 640, H = 480;
 const BARI_W = 400, BARI_H = 200, MOB_W = 200, MOB_H = 100;
@@ -12,6 +13,8 @@ const message = document.getElementById('message');
 const endBox = document.getElementById('end');
 const endTitle = document.getElementById('end-title');
 const endInfo = document.getElementById('end-info');
+const againBtn = document.getElementById('again');
+const tools = document.getElementById('tools');
 const bgm = document.getElementById('bgm');
 
 const IMAGES = ['Map', 'HpGage', 'BariHpGage', 'MobHpGage',
@@ -33,27 +36,54 @@ const BARI_MOTION = ['Stop', 'Move', 'Stun', 'Dead', 'Combo1', 'Combo2', 'Jump',
 const MOB_MOTION = { [S.Move]: 'Move', [S.Stun]: 'Stun', [S.Combo1]: 'Attack' };
 const side = d => (d ? 'Left' : 'Right');
 
-// ---------- 입력: 원작처럼 "지금 눌려 있는지"만 본다 (GetAsyncKeyState)
-const keys = { left: false, right: false, up: false, attack: false };
+// ---------- 입력 (짧게 누른 것도 놓치지 않게 input.js 가 잠깐 기억한다)
+const input = new Input();
 const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', KeyZ: 'attack', Space: 'up', KeyX: 'attack' };
 addEventListener('keydown', e => {
   const k = KEYMAP[e.code];
-  if (k) { keys[k] = true; e.preventDefault(); }
-  if ((e.code === 'Enter' || e.code === 'Space') && !endBox.hidden) restart();
+  if (running && !paused) {
+    if (k) { if (!e.repeat) input.press(k); e.preventDefault(); }
+    else if (e.code === 'Escape' || e.code === 'KeyP') setPaused(true);
+  } else if (paused && !e.repeat && (e.code === 'Escape' || e.code === 'KeyP')) setPaused(false);
+  if (e.code === 'KeyM' && !e.repeat) setMuted(!muted);
 });
-addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) input.release(k); });
+addEventListener('blur', () => input.clear());
 
 for (const b of document.querySelectorAll('[data-key]')) {
   const k = b.dataset.key;
-  const down = e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); keys[k] = true; b.classList.add('on'); };
-  const up = e => { e.preventDefault(); keys[k] = false; b.classList.remove('on'); };
+  const down = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 터치 */ } input.press(k); b.classList.add('on'); };
+  const up = e => { e.preventDefault(); input.release(k); b.classList.remove('on'); };
   b.addEventListener('pointerdown', down);
   b.addEventListener('pointerup', up);
   b.addEventListener('pointercancel', up);
   b.addEventListener('lostpointercapture', up);
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
+
+// ---------- 기기에 남기는 것: 최고 기록, 소리 끄기
+const store = {
+  get(k) { try { return localStorage.getItem('bari_' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('bari_' + k, v); } catch { /* 저장할 수 없어도 게임은 된다 */ } },
+};
+const clock = s => `${Math.floor(s / 60) ? `${Math.floor(s / 60)}분 ` : ''}${Math.floor(s % 60)}초`;
+const muteBtn = document.getElementById('mute'), pauseBtn = document.getElementById('pause'), pauseBox = document.getElementById('paused');
+let muted = store.get('mute') === '1', paused = false;
+function setMuted(v) {
+  muted = v; bgm.muted = v; store.set('mute', v ? '1' : '0');
+  muteBtn.textContent = v ? '소리 켜기' : '소리 끄기';
+}
+muteBtn.addEventListener('click', () => { setMuted(!muted); muteBtn.blur(); });
+setMuted(muted);
+
+function setPaused(v) {
+  if (!running || paused === v) return;
+  paused = v; pauseBox.hidden = !v; input.clear();
+  if (v) { bgm.pause(); document.getElementById('resume').focus(); }
+  else { bgm.play().catch(() => {}); last = performance.now(); acc = 0; }
+}
+pauseBtn.addEventListener('click', () => { pauseBtn.blur(); setPaused(true); });
+document.getElementById('resume').addEventListener('click', () => setPaused(false));
 
 // ---------- 그리기
 function render(g) {
@@ -117,14 +147,15 @@ addEventListener('resize', fit);
 fit();
 
 // ---------- 게임 루프: 40ms 고정 프레임
-let game = null, acc = 0, last = 0, running = false;
+let game = null, acc = 0, last = 0, running = false, ticks = 0;
 function frame(t) {
   if (!running) return;
   requestAnimationFrame(frame);
+  if (paused) { last = t; return; }
   acc += Math.min(t - last, 250);
   last = t;
   let n = 0;
-  while (acc >= TICK_MS && n < 5) { game.step(keys); acc -= TICK_MS; n++; }
+  while (acc >= TICK_MS && n < 5) { input.step(game); acc -= TICK_MS; n++; ticks++; }
   if (n) render(game);
   if (game.result) finish(game);
 }
@@ -132,28 +163,38 @@ function frame(t) {
 function begin() {
   game = createGame();
   endBox.hidden = true;
-  acc = 0;
+  acc = ticks = 0;
   last = performance.now();
   running = true;
+  input.clear();
+  tools.hidden = false;
   render(game);
   requestAnimationFrame(frame);
 }
 
 function finish(g) {
   running = false;
+  tools.hidden = true;
   render(g);
   endTitle.textContent = g.result === 'clear' ? '클리어!' : '게임 오버';
-  endInfo.textContent = `레벨 ${g.bari.level}, 쓰러뜨린 몬스터 ${g.mob.filter(m => m.state === S.Dead).length}마리`;
+  const sec = ticks * TICK_MS / 1000, dead = g.mob.filter(m => m.state === S.Dead).length;
+  const best = Number(store.get('best')) || 0, most = Number(store.get('most')) || 0;
+  const lines = [`레벨 ${g.bari.level}, 쓰러뜨린 몬스터 ${dead}마리, ${clock(sec)}`];
+  if (g.result === 'clear') {
+    if (!best || sec < best) { store.set('best', sec); lines.push(best ? `신기록! 이전 기록은 ${clock(best)}` : '첫 클리어 기록이에요'); } else lines.push(`최고 기록 ${clock(best)}`);
+  } else if (!best) lines.push(dead > most && most ? `지금까지 가장 많이 쓰러뜨렸어요 (이전 ${most}마리)` : most ? `가장 많이 쓰러뜨린 기록 ${Math.max(most, dead)}마리` : '공격하는 중에 한 번 더 누르면 연속 공격이 나가요');
+  if (dead > most) store.set('most', dead);
+  endInfo.textContent = lines.join('\n');
   endBox.hidden = false;
-  document.getElementById('again').focus();
+  // 공격하거나 뛰던 손가락이 그대로 다시 하기를 누르지 않게 잠깐 막아 둔다
+  againBtn.disabled = true;
+  setTimeout(() => { againBtn.disabled = false; againBtn.focus(); }, 500);
 }
 
 function restart() { if (!running) begin(); }
-document.getElementById('again').addEventListener('click', restart);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { bgm.pause(); for (const k in keys) keys[k] = false; }
-  else if (running || game) { bgm.play().catch(() => {}); last = performance.now(); }
-});
+againBtn.addEventListener('click', restart);
+// 다른 앱이나 탭에 다녀와도 그사이에 맞지 않게, 돌아오면 일시정지 화면에서 기다린다
+document.addEventListener('visibilitychange', () => { if (document.hidden) { setPaused(true); bgm.pause(); } else if (!running && game) bgm.play().catch(() => {}); });
 
 startBtn.addEventListener('click', () => {
   gate.hidden = true;
@@ -169,4 +210,4 @@ load().then(() => {
 }).catch(e => { message.textContent = `그림을 불러오지 못했습니다 (${e.message})`; });
 
 // 테스트용
-window.__bari = { get game() { return game; }, keys };
+window.__bari = { get game() { return game; }, input };
