@@ -13,7 +13,7 @@
 | 키보드 | ← → | ↑ | Z (공격 중에 한 번 더 누르면 연속 공격) |
 | 터치 (웹) | ◀ ▶ | ▲ | Z |
 
-점프해서 위층 발판에 올라갈 수 있고, 발판 끝에서 걸어 나가면 아래로 떨어집니다.
+점프해서 위층 발판에 올라갈 수 있고, 발판 끝에서 걸어 나가면 아래로 떨어집니다. 웹에서는 Esc나 P로 일시정지하고 M으로 소리를 끕니다. 다른 탭이나 앱으로 나가면 저절로 멈추고, 최고 기록은 그 브라우저에 남습니다.
 
 ## 실행 방법
 | 버전 | 방법 |
@@ -30,7 +30,7 @@ princess_bari/
 │   ├── PrincessBari/           소스 코드 (C++, WinAPI)
 │   └── debug/                  실행 파일과 그림(BMP), 배경음(WAV)
 ├── web/                    웹 버전 (JavaScript, Canvas)
-│   ├── index.html, game.js, web.js
+│   ├── index.html, game.js, input.js, web.js
 │   ├── assets/                 original/debug 에서 만든 PNG, mp3
 │   └── tools/build_assets.py   assets/ 를 다시 만드는 스크립트
 ├── tests/                  게임 규칙 테스트 (node --test "tests/*.test.mjs")
